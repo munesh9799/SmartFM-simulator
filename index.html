@@ -733,76 +733,97 @@
 //  FACILITY DATA MODEL
 // ════════════════════════════════════════════════════════════
 
+// ─── Canvas coordinate system matches the actual architectural floor plan ───
+// Grid is 660 wide × 380 tall (logical units). Scale computed dynamically.
+//
+// COLUMN bands (x):  0──150 | 150──270 | 270──390 | 390──490 | 490──570 | 570──660
+// ROW bands    (y):  0──100 (top strip) | 100──220 (mid) | 220──380 (bottom strip)
+//
+// Layout mirrors the real plan:
+//   TOP ROW:    Closet | Bedrm3 | Bedrm4 | Porch | Storage | Utilities
+//   MID ROW:    Bedroom1(tall) | Hallway | [hall cont] | Entry | Bath1 | Kitchen
+//   BOT ROW:    Balcony | Bath2 | Sitting Room | Dining Room
+
 const ROOMS = [
+  // ── TOP STRIP ──────────────────────────────────────────────
   {
-    id:'bedroom1', name:'Bedroom 1', sqft:137, type:'bedroom',
-    appliances:['light','ac','fan'],
-    canvas:{x:10,y:10,w:150,h:130}
+    id:'closet', name:'Walk-in Closet', sqft:69, type:'utility',
+    appliances:['light'],
+    canvas:{x:0,   y:0,  w:150, h:100}   // leftmost top
   },
   {
     id:'bedroom3', name:'Bedroom 3', sqft:78, type:'bedroom',
     appliances:['light','ac','fan'],
-    canvas:{x:160,y:10,w:120,h:100}
+    canvas:{x:150, y:0,  w:120, h:100}
   },
   {
     id:'bedroom4', name:'Bedroom 4', sqft:78, type:'bedroom',
     appliances:['light','ac','fan'],
-    canvas:{x:160,y:110,w:120,h:100}
-  },
-  {
-    id:'closet', name:'Walk-in Closet', sqft:69, type:'utility',
-    appliances:['light'],
-    canvas:{x:10,y:140,w:80,h:80}
-  },
-  {
-    id:'sitting', name:'Sitting Room', sqft:145, type:'living',
-    appliances:['light','ac','fan'],
-    canvas:{x:280,y:10,w:170,h:130}
-  },
-  {
-    id:'dining', name:'Dining Room', sqft:257, type:'living',
-    appliances:['light','ac','fan'],
-    canvas:{x:280,y:140,w:170,h:160}
-  },
-  {
-    id:'kitchen', name:'Kitchen', sqft:85, type:'kitchen',
-    appliances:['light','exhaust_fan','fridge','cooking'],
-    canvas:{x:450,y:10,w:130,h:130}
-  },
-  {
-    id:'entry', name:'Entry', sqft:72, type:'hallway',
-    appliances:['light'],
-    canvas:{x:450,y:140,w:80,h:80}
-  },
-  {
-    id:'hallway', name:'Hallway', sqft:61, type:'hallway',
-    appliances:['light'],
-    canvas:{x:90,y:140,w:70,h:80}
-  },
-  {
-    id:'bath1', name:'Bathroom 1', sqft:48, type:'bathroom',
-    appliances:['light','exhaust_fan','water_heater'],
-    canvas:{x:10,y:220,w:80,h:80}
-  },
-  {
-    id:'bath2', name:'Bathroom 2', sqft:83, type:'bathroom',
-    appliances:['light','exhaust_fan','water_heater'],
-    canvas:{x:530,y:140,w:100,h:80}
-  },
-  {
-    id:'storage', name:'Storage', sqft:57, type:'utility',
-    appliances:['light'],
-    canvas:{x:90,y:220,w:70,h:80}
+    canvas:{x:270, y:0,  w:120, h:100}
   },
   {
     id:'porch', name:'Front Porch', sqft:0, type:'outdoor',
     appliances:['outdoor_light'],
-    canvas:{x:450,y:220,w:80,h:60}
+    canvas:{x:390, y:0,  w:100, h:100}
   },
+  {
+    id:'storage', name:'Storage', sqft:57, type:'utility',
+    appliances:['light'],
+    canvas:{x:490, y:0,  w:90,  h:100}
+  },
+  {
+    id:'utilities', name:'Utilities', sqft:0, type:'utility',
+    appliances:['light'],
+    canvas:{x:580, y:0,  w:80,  h:100}
+  },
+
+  // ── MIDDLE BAND ────────────────────────────────────────────
+  {
+    id:'bedroom1', name:'Bedroom 1', sqft:137, type:'bedroom',
+    appliances:['light','ac','fan'],
+    canvas:{x:0,   y:100, w:150, h:160}  // tall — spans mid+part of bottom
+  },
+  {
+    id:'hallway', name:'Hallway', sqft:61, type:'hallway',
+    appliances:['light'],
+    canvas:{x:150, y:100, w:240, h:80}   // wide central hallway
+  },
+  {
+    id:'entry', name:'Entry', sqft:72, type:'hallway',
+    appliances:['light'],
+    canvas:{x:390, y:100, w:100, h:80}
+  },
+  {
+    id:'bath1', name:'Bathroom 1', sqft:48, type:'bathroom',
+    appliances:['light','exhaust_fan','water_heater'],
+    canvas:{x:490, y:100, w:90,  h:80}
+  },
+  {
+    id:'kitchen', name:'Kitchen', sqft:85, type:'kitchen',
+    appliances:['light','exhaust_fan','fridge','cooking'],
+    canvas:{x:580, y:100, w:80,  h:160}  // tall — spans mid+part of bottom
+  },
+
+  // ── BOTTOM STRIP ───────────────────────────────────────────
   {
     id:'balcony', name:'Balcony', sqft:0, type:'outdoor',
     appliances:['outdoor_light'],
-    canvas:{x:530,y:220,w:100,h:60}
+    canvas:{x:0,   y:260, w:150, h:120}
+  },
+  {
+    id:'bath2', name:'Bathroom 2', sqft:83, type:'bathroom',
+    appliances:['light','exhaust_fan','water_heater'],
+    canvas:{x:150, y:180, w:120, h:100}  // below hallway, above sitting
+  },
+  {
+    id:'sitting', name:'Sitting Room', sqft:145, type:'living',
+    appliances:['light','ac','fan'],
+    canvas:{x:150, y:280, w:240, h:100}  // bottom-centre
+  },
+  {
+    id:'dining', name:'Dining Room', sqft:257, type:'living',
+    appliances:['light','ac','fan'],
+    canvas:{x:390, y:180, w:190, h:200}  // right bottom, large
   },
 ];
 
@@ -1199,8 +1220,8 @@ function updateCharts() {
 // ════════════════════════════════════════════════════════════
 
 // Room grid bounding box in logical units (from ROOMS canvas coords)
-const GRID_W = 640; // max x+w = 530+100 + 10 margin
-const GRID_H = 308; // max y+h = 220+80 + 8 margin
+const GRID_W = 660; // max x+w = 580+80
+const GRID_H = 380; // max y+h = 280+100
 
 function drawFloorPlan() {
   const canvas = document.getElementById('floorplan-canvas');
@@ -1228,10 +1249,16 @@ function drawFloorPlan() {
   const scaleY = (H - PAD * 2) / GRID_H;
   const CANVAS_SCALE = Math.min(scaleX, scaleY);
 
-  // Background
-  ctx.fillStyle = '#0d1117';
-  ctx.fillRect(0, 0, W, H);
+  // ── Outer building boundary ──
+  const bx = PAD, by = PAD;
+  const bw = GRID_W * CANVAS_SCALE, bh = GRID_H * CANVAS_SCALE;
+  ctx.fillStyle = '#0f1923';
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = '#4a5568';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(bx, by, bw, bh);
 
+  // ── Draw each room ──
   ROOMS.forEach(room => {
     const rx = room.canvas.x * CANVAS_SCALE + PAD;
     const ry = room.canvas.y * CANVAS_SCALE + PAD;
@@ -1240,108 +1267,144 @@ function drawFloorPlan() {
     const rs = state.rooms[room.id];
     const appl = rs.appliances;
 
-    // Determine status
-    const hasAlert = state.mode === 'baseline' &&
-      (!rs.occupied && (appl.light || appl.ac));
+    const hasAlert = state.mode === 'baseline' && !rs.occupied && (appl.light || appl.ac);
     const isOcc = rs.occupied;
-    const acOn = appl.ac;
-    const lightOn = appl.light || appl.outdoor_light;
+    const acOn  = appl.ac;
 
-    // Room fill
+    // ── Room fill ──
     let fillColor = '#161b22';
-    if (isOcc && acOn) fillColor = 'rgba(0,212,170,0.08)';
-    else if (isOcc) fillColor = 'rgba(63,185,80,0.06)';
-    if (hasAlert) fillColor = 'rgba(248,81,73,0.08)';
+    if (room.type === 'outdoor')   fillColor = '#0d2218';
+    if (room.type === 'hallway')   fillColor = '#1a1f2e';
+    if (room.type === 'utility')   fillColor = '#191c24';
+    if (room.type === 'bathroom')  fillColor = '#141e2a';
+    if (room.type === 'kitchen')   fillColor = '#1a1e14';
+    if (isOcc && acOn)             fillColor = 'rgba(0,212,170,0.12)';
+    else if (isOcc)                fillColor = 'rgba(63,185,80,0.09)';
+    if (hasAlert)                  fillColor = 'rgba(248,81,73,0.10)';
 
     ctx.fillStyle = fillColor;
-    ctx.beginPath();
-    ctx.roundRect(rx, ry, rw, rh, 4);
-    ctx.fill();
+    ctx.fillRect(rx, ry, rw, rh);
 
-    // Border
-    let borderColor = '#30363d';
-    if (hasAlert) borderColor = '#f85149';
-    else if (isOcc) borderColor = '#3fb950';
-    else if (acOn) borderColor = '#00d4aa';
-    ctx.strokeStyle = borderColor;
-    ctx.lineWidth = isOcc || hasAlert ? 1.5 : 1;
-    ctx.stroke();
+    // ── Room border / wall ──
+    let wallColor  = '#2d3748';
+    let wallWidth  = 1.5;
+    if (hasAlert)  { wallColor = '#f85149'; wallWidth = 2; }
+    else if (isOcc){ wallColor = '#3fb950'; wallWidth = 2; }
+    else if (acOn) { wallColor = '#00d4aa'; wallWidth = 1.5; }
+    ctx.strokeStyle = wallColor;
+    ctx.lineWidth   = wallWidth;
+    ctx.strokeRect(rx, ry, rw, rh);
 
-    // Room label
-    ctx.fillStyle = isOcc ? '#e6edf3' : '#6e7681';
-    ctx.font = `bold ${Math.min(11, rw/8)}px DM Sans`;
-    ctx.textAlign = 'center';
-    ctx.fillText(room.name, rx + rw/2, ry + 16);
+    // ── Shared interior wall lines (thinner, darker) ──
+    ctx.strokeStyle = '#3a4455';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
 
-    // Sq ft
-    ctx.fillStyle = '#6e7681';
-    ctx.font = `9px Space Mono`;
-    ctx.fillText(room.sqft > 0 ? room.sqft+'sq ft' : '', rx + rw/2, ry + 28);
+    // ── Room label ──
+    const fontSize = Math.max(8, Math.min(12, rw / 9, rh / 5));
+    ctx.fillStyle  = isOcc ? '#e6edf3' : (room.type === 'outdoor' ? '#4a9e6e' : '#8b949e');
+    ctx.font       = `bold ${fontSize}px DM Sans`;
+    ctx.textAlign  = 'center';
+    ctx.textBaseline = 'top';
 
-    // Temp
-    ctx.fillStyle = '#79c0ff';
-    ctx.font = `10px Space Mono`;
-    ctx.fillText(rs.temp.toFixed(1)+'°C', rx + rw/2, ry + rh - 28);
-
-    // Appliance icons
-    let iconX = rx + 6;
-    const iconY = ry + rh - 16;
-    const iconSize = 10;
-
-    if (appl.light !== undefined) {
-      drawIcon(ctx, iconX, iconY, '💡', appl.light);
-      iconX += 18;
-    }
-    if (appl.ac !== undefined) {
-      drawIcon(ctx, iconX, iconY, '❄', appl.ac);
-      iconX += 18;
-    }
-    if (appl.fan !== undefined) {
-      drawIcon(ctx, iconX, iconY, '🌀', appl.fan);
-      iconX += 18;
-    }
-    if (appl.outdoor_light !== undefined) {
-      drawIcon(ctx, iconX, iconY, '🔆', appl.outdoor_light);
-      iconX += 18;
-    }
-    if (appl.cooking !== undefined) {
-      drawIcon(ctx, iconX, iconY, '🍳', appl.cooking);
-      iconX += 18;
-    }
-    if (appl.water_heater !== undefined) {
-      drawIcon(ctx, iconX, iconY, '🚿', appl.water_heater);
+    const labelLines = room.name.split(' ');
+    const lineH = fontSize + 2;
+    const labelY = ry + 6;
+    if (labelLines.length > 1 && rh > 55) {
+      labelLines.forEach((line, li) => {
+        ctx.fillText(line, rx + rw / 2, labelY + li * lineH);
+      });
+    } else {
+      ctx.fillText(room.name, rx + rw / 2, labelY);
     }
 
-    // Occupancy dot
+    // ── Sq ft ──
+    if (room.sqft > 0 && rh > 48) {
+      ctx.fillStyle    = '#4a5568';
+      ctx.font         = `${Math.max(7, fontSize - 3)}px Space Mono`;
+      ctx.textBaseline = 'top';
+      ctx.fillText(room.sqft + ' sq ft', rx + rw / 2, labelY + lineH * (labelLines.length > 1 && rh > 55 ? labelLines.length : 1) + 1);
+    }
+
+    // ── Temperature (centre of room) ──
+    if (rh > 60 && rw > 50) {
+      ctx.fillStyle    = acOn ? '#00d4aa' : '#79c0ff';
+      ctx.font         = `${Math.max(8, fontSize - 1)}px Space Mono`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(rs.temp.toFixed(1) + '°C', rx + rw / 2, ry + rh / 2);
+    }
+
+    // ── Occupancy dot (top-right) ──
     if (isOcc) {
       ctx.fillStyle = '#3fb950';
       ctx.beginPath();
-      ctx.arc(rx + rw - 8, ry + 8, 4, 0, Math.PI*2);
+      ctx.arc(rx + rw - 7, ry + 7, 4, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Door/window indicators
+    // ── Alert pulse ring ──
+    if (hasAlert) {
+      ctx.strokeStyle = 'rgba(248,81,73,0.5)';
+      ctx.lineWidth   = 1.5;
+      ctx.strokeRect(rx + 2, ry + 2, rw - 4, rh - 4);
+    }
+
+    // ── Appliance icon strip (bottom of room) ──
+    if (rh > 44 && rw > 40) {
+      const iconY   = ry + rh - 14;
+      const iconStep = Math.min(18, rw / (room.appliances.length + 1));
+      let   iconX   = rx + 5;
+      ctx.textBaseline = 'bottom';
+      ctx.font = `${Math.max(9, Math.min(13, iconStep - 2))}px serif`;
+
+      room.appliances.forEach(a => {
+        const on = appl[a];
+        ctx.globalAlpha = on ? 1 : 0.18;
+        const ico = {
+          light:'💡', ac:'❄️', fan:'🌀', exhaust_fan:'💨',
+          fridge:'🧊', cooking:'🍳', water_heater:'🚿', outdoor_light:'🔆'
+        }[a] || '•';
+        ctx.fillText(ico, iconX, iconY + 12);
+        iconX += iconStep;
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // ── Door/curtain indicators ──
+    ctx.textBaseline = 'bottom';
+    ctx.font = '9px DM Sans';
     if (rs.door_open) {
-      ctx.fillStyle = '#f0a742';
-      ctx.font = '9px DM Sans';
-      ctx.textAlign = 'left';
-      ctx.fillText('🚪', rx + 2, ry + rh - 2);
+      ctx.globalAlpha = 0.85;
+      ctx.fillText('🚪', rx + 3, ry + rh - 1);
+      ctx.globalAlpha = 1;
     }
     if (rs.curtain_open === false) {
-      ctx.fillStyle = '#f78166';
-      ctx.font = '8px DM Sans';
-      ctx.fillText('🪟', rx + rw - 14, ry + rh - 2);
+      ctx.globalAlpha = 0.85;
+      ctx.fillText('🪟', rx + rw - 13, ry + rh - 1);
+      ctx.globalAlpha = 1;
     }
   });
+
+  // ── Compass rose (bottom-right corner) ──
+  const cr = { x: bx + bw - 22, y: by + bh - 22, r: 14 };
+  ctx.strokeStyle = '#4a5568';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(cr.x, cr.y, cr.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#8b949e';
+  ctx.font = '8px Space Mono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('N', cr.x, cr.y - 8);
+  ctx.fillText('S', cr.x, cr.y + 8);
+  ctx.fillText('E', cr.x + 8, cr.y);
+  ctx.fillText('W', cr.x - 8, cr.y);
+  ctx.strokeStyle = '#6e7681';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cr.x, cr.y - 6); ctx.lineTo(cr.x, cr.y + 6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cr.x - 6, cr.y); ctx.lineTo(cr.x + 6, cr.y); ctx.stroke();
 }
 
-function drawIcon(ctx, x, y, icon, active) {
-  ctx.globalAlpha = active ? 1 : 0.2;
-  ctx.font = '12px serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(icon, x, y);
-  ctx.globalAlpha = 1;
-}
+// (icon drawing is handled inline in drawFloorPlan)
 
 // ════════════════════════════════════════════════════════════
 //  UI RENDER
