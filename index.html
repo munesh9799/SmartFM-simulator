@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartHome FM | Sustainable Facility Management Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #00d4aa;
+    --accent2: #f78166;
+    --accent3: #79c0ff;
+    --warn: #f0a742;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --green: #3fb950;
+    --red: #f85149;
+    --mono: 'Space Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+  .logo span { color: var(--text2); }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .sim-clock {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent3);
+    background: rgba(121,192,255,0.08);
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(121,192,255,0.2);
+  }
+  .mode-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .mode-badge.smart { background: rgba(0,212,170,0.15); color: var(--accent); border: 1px solid rgba(0,212,170,0.3); }
+  .mode-badge.baseline { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+
+  /* ── LAYOUT ── */
+  .app {
+    display: grid;
+    grid-template-columns: 300px 1fr 280px;
+    grid-template-rows: auto 1fr;
+    height: calc(100vh - 60px);
+    gap: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text3);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  /* ── CONTROL PANEL ── */
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .control-row label {
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .control-row input[type=range] {
+    flex: 1;
+    height: 3px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .control-row .val {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 36px;
+    text-align: right;
+  }
+
+  .btn {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #00e8ba; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    width: 100%;
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-warn {
+    background: rgba(247,129,102,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(247,129,102,0.3);
+    width: 100%;
+  }
+  .btn-warn:hover { background: rgba(247,129,102,0.25); }
+
+  .btn-group { display: flex; gap: 8px; }
+  .btn-group .btn { flex: 1; }
+
+  /* scenario buttons */
+  .scenario-btn {
+    font-size: 12px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+  .scenario-btn:hover, .scenario-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,170,0.08);
+  }
+
+  /* occupancy toggles */
+  .occ-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .occ-btn {
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .occ-btn.occupied {
+    border-color: var(--green);
+    color: var(--green);
+    background: rgba(63,185,80,0.1);
+  }
+
+  /* speed control */
+  .speed-control { display: flex; gap: 4px; }
+  .speed-btn {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .speed-btn.active {
+    background: rgba(121,192,255,0.15);
+    color: var(--accent3);
+    border-color: rgba(121,192,255,0.3);
+  }
+
+  /* ── MAIN ── */
+  .main {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    gap: 2px;
+  }
+  .tab {
+    font-size: 13px;
+    padding: 14px 16px 12px;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .tab:hover { color: var(--text2); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .tab-content { display: none; flex: 1; overflow: hidden; }
+  .tab-content.active { display: flex; flex: 1; overflow: hidden; }
+
+  /* ── FLOOR PLAN ── */
+  #floorplan-tab {
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .floorplan-wrapper {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  #floorplan-canvas {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── ENERGY CHART ── */
+  #energy-tab {
+    flex-direction: column;
+    padding: 16px;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .chart-container {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 16px;
+  }
+  .chart-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  canvas.chart { width: 100% !important; }
+
+  /* ── RULES LOG ── */
+  #rules-tab {
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .log-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .log-entry {
+    display: flex;
+    gap: 10px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    border-left: 2px solid var(--border);
+    background: var(--surface2);
+    align-items: flex-start;
+    animation: fadeIn 0.3s ease;
+  }
+  .log-entry.action { border-left-color: var(--accent); }
+  .log-entry.warn { border-left-color: var(--warn); }
+  .log-entry.info { border-left-color: var(--accent3); }
+  .log-time { color: var(--text3); white-space: nowrap; }
+  .log-room { color: var(--accent3); min-width: 90px; }
+  .log-msg { color: var(--text2); line-height: 1.4; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; } }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-card {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 10px;
+  }
+  .kpi-label {
+    font-size: 10px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.blue { color: var(--accent3); }
+  .kpi-value.accent { color: var(--accent); }
+  .kpi-unit { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* savings bar */
+  .savings-bar-wrap {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 12px;
+  }
+  .savings-bar-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+  .savings-bar-track {
+    height: 10px;
+    background: var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .savings-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00a884);
+    border-radius: 5px;
+    transition: width 0.5s ease;
+  }
+
+  /* room status */
+  .room-card {
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 10px;
+    transition: border-color 0.3s;
+  }
+  .room-card.occupied { border-color: rgba(63,185,80,0.4); }
+  .room-card.alert { border-color: rgba(247,129,102,0.4); }
+  .room-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .room-name { font-size: 12px; font-weight: 600; }
+  .room-occ {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .room-occ.yes { background: rgba(63,185,80,0.15); color: var(--green); }
+  .room-occ.no { background: rgba(110,118,129,0.15); color: var(--text3); }
+  .appliance-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .appl-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    color: var(--text3);
+    transition: all 0.3s;
+  }
+  .appl-tag.on {
+    background: rgba(0,212,170,0.1);
+    border-color: rgba(0,212,170,0.3);
+    color: var(--accent);
+  }
+  .appl-tag.warn-on {
+    background: rgba(247,129,102,0.1);
+    border-color: rgba(247,129,102,0.3);
+    color: var(--accent2);
+  }
+
+  /* outdoor sensors */
+  .sensor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .sensor-row:last-child { border: none; }
+  .sensor-name { color: var(--text2); }
+  .sensor-val { font-family: var(--mono); color: var(--accent3); }
+
+  /* alerts */
+  .alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px;
+    background: rgba(247,129,102,0.08);
+    border: 1px solid rgba(247,129,102,0.2);
+    border-radius: 6px;
+    font-size: 11px;
+    color: var(--accent2);
+    animation: fadeIn 0.3s ease;
+  }
+  .alert-icon { flex-shrink: 0; }
+
+  .no-alerts {
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+    padding: 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* tooltip */
+  .tooltip { position: relative; }
+  .tooltip::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .tooltip:hover::after { opacity: 1; }
+
+  /* divider */
+  hr { border: none; border-top: 1px solid var(--border); }
+
+  /* legend */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* responsive */
+  @media (max-width: 1100px) {
+    .app { grid-template-columns: 260px 1fr 240px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">SMART<span>FM</span> &nbsp;·&nbsp; Sustainable Facility Management Simulator</div>
+  <div class="header-right">
+    <div class="sim-clock" id="simClock">Day 1 &nbsp;|&nbsp; 08:00</div>
+    <div class="mode-badge smart" id="modeBadge">Smart Mode</div>
+  </div>
+</header>
+
+<div class="app">
+
+  <!-- ═══════════════ LEFT SIDEBAR ═══════════════ -->
+  <aside class="sidebar">
+    <div class="section-label">Simulation Control</div>
+
+    <div class="control-group">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btnStart" onclick="startSim()">▶ Start</button>
+        <button class="btn btn-secondary" id="btnPause" onclick="pauseSim()" disabled>⏸ Pause</button>
+      </div>
+      <button class="btn btn-secondary" onclick="resetSim()">↺ Reset</button>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">Simulation Speed</div>
+      <div class="speed-control">
+        <div class="speed-btn active" onclick="setSpeed(1,this)">1×</div>
+        <div class="speed-btn" onclick="setSpeed(3,this)">3×</div>
+        <div class="speed-btn" onclick="setSpeed(6,this)">6×</div>
+        <div class="speed-btn" onclick="setSpeed(12,this)">12×</div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="section-label">System Mode</div>
+      <div class="btn-group">
+        <button class="btn btn-secondary" id="btnSmart" onclick="setMode('smart')" style="border-color:var(--accent);color:var(--accent)">Smart</button>
+        <button class="btn btn-secondary" id="btnBase" onclick="setMode('baseline')">Baseline</button>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section-label">Outdoor Environment</div>
+    <div class="control-group">
+      <div class="control-row">
+        <label>Outdoor Temp</label>
+        <input type="range" min="15" max="50" value="35" id="slOutTemp" oninput="updateOutdoor()">
+        <span class="val" id="valOutTemp">35°C</span>
+      </div>
+      <div class="control-row">
+        <label>Sunlight</label>
+        <input type="range" min="0" max="100" value="70" id="slSunlight" oninput="updateOutdoor()">
+        <span class="val" id="valSunlight">70%</span>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section-label">Occupancy Override</div>
+    <div class="occ-grid" id="occGrid"></div>
+
+    <hr>
+
+    <div class="section-label">Teaching Scenarios</div>
+    <div class="control-group" id="scenarioBtns">
+      <button class="scenario-btn" onclick="loadScenario('vacant')">🏠 Whole House Vacant</button>
+      <button class="scenario-btn" onclick="loadScenario('ac_open_door')">🚪 AC + Open Doors</button>
+      <button class="scenario-btn" onclick="loadScenario('lights_empty')">💡 Lights in Empty Rooms</button>
+      <button class="scenario-btn" onclick="loadScenario('high_sun')">☀️ High Sunlight Glare</button>
+      <button class="scenario-btn" onclick="loadScenario('peak_load')">⚡ Peak Energy Load</button>
+      <button class="scenario-btn" onclick="loadScenario('night_mode')">🌙 Night Mode</button>
+    </div>
+
+    <hr>
+    <div class="section-label">About</div>
+    <p style="font-size:11px;color:var(--text3);line-height:1.6">
+      This simulator demonstrates rule-based smart facility management. Compare <strong style="color:var(--accent)">Smart</strong> vs <strong style="color:var(--red)">Baseline</strong> modes to observe energy savings. Use scenarios to trigger teaching moments.
+    </p>
+  </aside>
+
+  <!-- ═══════════════ MAIN AREA ═══════════════ -->
+  <main class="main">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('floorplan',this)">Floor Plan</div>
+      <div class="tab" onclick="switchTab('energy',this)">Energy Charts</div>
+      <div class="tab" onclick="switchTab('rules',this)">Rule Engine Log</div>
+    </div>
+
+    <!-- Floor Plan Tab -->
+    <div class="tab-content active" id="floorplan-tab">
+      <div class="floorplan-wrapper">
+        <canvas id="floorplan-canvas"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent)"></div>AC On</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--accent3)"></div>Light On</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--warn)"></div>Fan On</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Occupied</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Alert (Waste)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--text3)"></div>Off / Empty</div>
+      </div>
+    </div>
+
+    <!-- Energy Charts Tab -->
+    <div class="tab-content" id="energy-tab">
+      <div class="chart-container" style="margin-bottom:0">
+        <div class="chart-title">Real-Time Power Consumption (kW) — Smart vs Baseline</div>
+        <canvas id="chartPower" height="140" class="chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Cumulative Energy Consumed (kWh)</div>
+        <canvas id="chartEnergy" height="120" class="chart"></canvas>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Energy Breakdown by Zone (Current)</div>
+        <canvas id="chartZone" height="120" class="chart"></canvas>
+      </div>
+    </div>
+
+    <!-- Rules Log Tab -->
+    <div class="tab-content" id="rules-tab">
+      <div class="log-container" id="logContainer">
+        <div class="log-entry info">
+          <span class="log-time">--:--</span>
+          <span class="log-room">SYSTEM</span>
+          <span class="log-msg">Rule engine ready. Start simulation to begin monitoring.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ═══════════════ RIGHT PANEL ═══════════════ -->
+  <aside class="right-panel">
+    <div class="section-label">Energy KPIs</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Smart Power</div>
+        <div class="kpi-value accent" id="kpiSmartPow">0.0</div>
+        <div class="kpi-unit">kW now</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Baseline Power</div>
+        <div class="kpi-value red" id="kpiBasePow">0.0</div>
+        <div class="kpi-unit">kW now</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Smart Energy</div>
+        <div class="kpi-value green" id="kpiSmartE">0.00</div>
+        <div class="kpi-unit">kWh total</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Baseline Energy</div>
+        <div class="kpi-value red" id="kpiBaseE">0.00</div>
+        <div class="kpi-unit">kWh total</div>
+      </div>
+    </div>
+
+    <div class="savings-bar-wrap">
+      <div class="savings-bar-label">
+        <span style="color:var(--text2)">Energy Savings</span>
+        <span style="font-family:var(--mono);color:var(--accent);font-weight:700" id="savingsPct">0%</span>
+      </div>
+      <div class="savings-bar-track">
+        <div class="savings-bar-fill" id="savingsBar" style="width:0%"></div>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px" id="savingsKwh">Saved: 0.00 kWh</div>
+    </div>
+
+    <div class="section-label">Outdoor Sensors</div>
+    <div id="outdoorSensors">
+      <div class="sensor-row"><span class="sensor-name">🌡 Outdoor Temp</span><span class="sensor-val" id="sdOutTemp">35°C</span></div>
+      <div class="sensor-row"><span class="sensor-name">☀️ Sunlight</span><span class="sensor-val" id="sdSunlight">70%</span></div>
+      <div class="sensor-row"><span class="sensor-name">🕐 Sim Time</span><span class="sensor-val" id="sdTime">08:00</span></div>
+      <div class="sensor-row"><span class="sensor-name">🌙 Night Mode</span><span class="sensor-val" id="sdNight">No</span></div>
+    </div>
+
+    <div class="section-label">Active Alerts</div>
+    <div id="alertsContainer">
+      <div class="no-alerts">No active alerts</div>
+    </div>
+
+    <div class="section-label">Room Status</div>
+    <div id="roomStatus"></div>
+  </aside>
+</div>
+
+<!-- ─── CHART.JS CDN ─── -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<script>
+// ════════════════════════════════════════════════════════════
+//  FACILITY DATA MODEL
+// ════════════════════════════════════════════════════════════
+
+const ROOMS = [
+  {
+    id:'bedroom1', name:'Bedroom 1', sqft:137, type:'bedroom',
+    appliances:['light','ac','fan'],
+    canvas:{x:10,y:10,w:150,h:130}
+  },
+  {
+    id:'bedroom3', name:'Bedroom 3', sqft:78, type:'bedroom',
+    appliances:['light','ac','fan'],
+    canvas:{x:160,y:10,w:120,h:100}
+  },
+  {
+    id:'bedroom4', name:'Bedroom 4', sqft:78, type:'bedroom',
+    appliances:['light','ac','fan'],
+    canvas:{x:160,y:110,w:120,h:100}
+  },
+  {
+    id:'closet', name:'Walk-in Closet', sqft:69, type:'utility',
+    appliances:['light'],
+    canvas:{x:10,y:140,w:80,h:80}
+  },
+  {
+    id:'sitting', name:'Sitting Room', sqft:145, type:'living',
+    appliances:['light','ac','fan'],
+    canvas:{x:280,y:10,w:170,h:130}
+  },
+  {
+    id:'dining', name:'Dining Room', sqft:257, type:'living',
+    appliances:['light','ac','fan'],
+    canvas:{x:280,y:140,w:170,h:160}
+  },
+  {
+    id:'kitchen', name:'Kitchen', sqft:85, type:'kitchen',
+    appliances:['light','exhaust_fan','fridge','cooking'],
+    canvas:{x:450,y:10,w:130,h:130}
+  },
+  {
+    id:'entry', name:'Entry', sqft:72, type:'hallway',
+    appliances:['light'],
+    canvas:{x:450,y:140,w:80,h:80}
+  },
+  {
+    id:'hallway', name:'Hallway', sqft:61, type:'hallway',
+    appliances:['light'],
+    canvas:{x:90,y:140,w:70,h:80}
+  },
+  {
+    id:'bath1', name:'Bathroom 1', sqft:48, type:'bathroom',
+    appliances:['light','exhaust_fan','water_heater'],
+    canvas:{x:10,y:220,w:80,h:80}
+  },
+  {
+    id:'bath2', name:'Bathroom 2', sqft:83, type:'bathroom',
+    appliances:['light','exhaust_fan','water_heater'],
+    canvas:{x:530,y:140,w:100,h:80}
+  },
+  {
+    id:'storage', name:'Storage', sqft:57, type:'utility',
+    appliances:['light'],
+    canvas:{x:90,y:220,w:70,h:80}
+  },
+  {
+    id:'porch', name:'Front Porch', sqft:0, type:'outdoor',
+    appliances:['outdoor_light'],
+    canvas:{x:450,y:220,w:80,h:60}
+  },
+  {
+    id:'balcony', name:'Balcony', sqft:0, type:'outdoor',
+    appliances:['outdoor_light'],
+    canvas:{x:530,y:220,w:100,h:60}
+  },
+];
+
+// Appliance wattages
+const WATTS = {
+  light: 60, ac: 1500, fan: 75, exhaust_fan: 40,
+  fridge: 150, cooking: 1200, water_heater: 1500,
+  outdoor_light: 40
+};
+
+// ════════════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════════════
+
+let state = {
+  mode: 'smart',      // 'smart' | 'baseline'
+  running: false,
+  simMinutes: 8*60,   // start at 8:00 AM
+  simDay: 1,
+  speed: 1,
+  tickInterval: null,
+
+  outdoor: {
+    temp: 35,
+    sunlight: 70,
+  },
+
+  rooms: {},          // keyed by room.id
+
+  energy: {
+    smart: 0,
+    baseline: 0,
+    smartPow: 0,
+    basePow: 0,
+  },
+
+  chartData: {
+    labels: [],
+    smartPow: [],
+    basePow: [],
+    smartE: [],
+    baseE: [],
+  }
+};
+
+// Init room states
+ROOMS.forEach(r => {
+  state.rooms[r.id] = {
+    occupied: false,
+    temp: 24 + Math.random()*4,
+    lux: 500,
+    door_open: false,
+    window_open: false,
+    curtain_open: true,
+    appliances: {}
+  };
+  r.appliances.forEach(a => {
+    state.rooms[r.id].appliances[a] = false;
+  });
+});
+
+// Default some rooms occupied
+['bedroom1','sitting','dining','kitchen'].forEach(id => {
+  state.rooms[id].occupied = true;
+});
+
+// ════════════════════════════════════════════════════════════
+//  RULE ENGINE
+// ════════════════════════════════════════════════════════════
+
+const logs = [];
+
+function addLog(type, room, msg) {
+  const h = String(Math.floor(state.simMinutes/60)).padStart(2,'0');
+  const m = String(state.simMinutes%60).padStart(2,'0');
+  logs.unshift({ type, room, msg, time:`${h}:${m}`, day: state.simDay });
+  if (logs.length > 200) logs.pop();
+}
+
+function applyRules() {
+  const hour = Math.floor(state.simMinutes / 60) % 24;
+  const isNight = hour >= 21 || hour < 6;
+  const isDaytime = hour >= 7 && hour < 18;
+  const sun = state.outdoor.sunlight;
+  const outTemp = state.outdoor.temp;
+
+  ROOMS.forEach(room => {
+    const rs = state.rooms[room.id];
+    const appl = rs.appliances;
+
+    if (state.mode === 'baseline') {
+      // BASELINE: everything on if room has people, most things on anyway
+      room.appliances.forEach(a => {
+        if (a === 'fridge') { appl[a] = true; return; }
+        if (a === 'cooking') { appl[a] = rs.occupied && (hour >= 7 && hour <= 8 || hour >= 12 && hour <= 13 || hour >= 18 && hour <= 20); return; }
+        if (a === 'water_heater') { appl[a] = hour >= 6 && hour <= 9; return; }
+        if (a === 'outdoor_light') { appl[a] = true; return; }
+        // baseline: lights/ac/fans stay on most of the time regardless
+        appl[a] = true;
+      });
+      rs.door_open = true;
+      rs.window_open = outTemp < 28;
+      rs.curtain_open = true;
+      return;
+    }
+
+    // ── SMART MODE RULES ──
+
+    // RULE 1: Empty room → turn off lights, ac, fan
+    if (!rs.occupied) {
+      if (appl.light && appl.light !== undefined) {
+        appl.light = false;
+        addLog('action', room.name, 'R01: Room empty → Light OFF');
+      }
+      if (appl.ac !== undefined) { appl.ac = false; }
+      if (appl.fan !== undefined) { appl.fan = false; }
+    }
+
+    // RULE 2: Occupied room lights
+    if (rs.occupied && appl.light !== undefined) {
+      if (isDaytime && sun > 60 && rs.curtain_open) {
+        // enough daylight → lights off
+        appl.light = false;
+        addLog('action', room.name, 'R02: Daylight sufficient → Light OFF');
+      } else {
+        appl.light = true;
+      }
+    }
+
+    // RULE 3: AC logic
+    if (appl.ac !== undefined) {
+      if (rs.occupied && rs.temp > 26) {
+        appl.ac = true;
+        // RULE 4: AC + open door → close door
+        if (rs.door_open) {
+          rs.door_open = false;
+          addLog('warn', room.name, 'R04: AC ON + Door open → Door CLOSED');
+        }
+        // RULE 5: AC + open window → close window
+        if (rs.window_open) {
+          rs.window_open = false;
+          addLog('warn', room.name, 'R05: AC ON + Window open → Window CLOSED');
+        }
+      } else if (!rs.occupied || rs.temp <= 24) {
+        appl.ac = false;
+      }
+    }
+
+    // RULE 6: Fan logic
+    if (appl.fan !== undefined) {
+      appl.fan = rs.occupied && rs.temp > 28 && !appl.ac;
+    }
+
+    // RULE 7: High sunlight → close curtains
+    if (sun > 75 && isDaytime) {
+      if (rs.curtain_open) {
+        rs.curtain_open = false;
+        addLog('action', room.name, 'R07: High sunlight → Curtains CLOSED');
+      }
+    } else if (sun < 50 || !isDaytime) {
+      rs.curtain_open = true;
+    }
+
+    // RULE 8: Night → outdoor lights on
+    if (room.type === 'outdoor') {
+      appl.outdoor_light = isNight;
+    }
+
+    // RULE 9: Exhaust fan in kitchen/bathroom
+    if (appl.exhaust_fan !== undefined) {
+      if (room.type === 'kitchen') appl.exhaust_fan = rs.occupied && appl.cooking;
+      if (room.type === 'bathroom') appl.exhaust_fan = rs.occupied;
+    }
+
+    // RULE 10: Cooking appliances only at meal times
+    if (appl.cooking !== undefined) {
+      appl.cooking = rs.occupied && (
+        (hour >= 7 && hour <= 8) ||
+        (hour >= 12 && hour <= 13) ||
+        (hour >= 18 && hour <= 20)
+      );
+    }
+
+    // RULE 11: Water heater – only morning
+    if (appl.water_heater !== undefined) {
+      appl.water_heater = rs.occupied && (hour >= 6 && hour <= 9);
+    }
+
+    // RULE 12: Fridge always on
+    if (appl.fridge !== undefined) appl.fridge = true;
+
+    // RULE 13: Natural ventilation when cool outside and no AC
+    if (!appl.ac && outTemp < 26 && rs.occupied && !isNight) {
+      rs.window_open = true;
+    }
+
+    // RULE 14: Hallway/entry lights off at night if no motion
+    if ((room.type === 'hallway') && isNight && !rs.occupied) {
+      appl.light = false;
+    }
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  POWER CALCULATION
+// ════════════════════════════════════════════════════════════
+
+function calcPower(mode) {
+  let total = 0;
+  ROOMS.forEach(room => {
+    const rs = state.rooms[room.id];
+    room.appliances.forEach(a => {
+      let on = false;
+      if (mode === 'baseline') {
+        // for baseline calc, simulate always-on
+        if (a === 'fridge') on = true;
+        else if (a === 'cooking') {
+          const h = Math.floor(state.simMinutes/60)%24;
+          on = rs.occupied && (h>=7&&h<=8 || h>=12&&h<=13 || h>=18&&h<=20);
+        } else if (a === 'water_heater') {
+          const h = Math.floor(state.simMinutes/60)%24;
+          on = h>=6&&h<=9;
+        } else on = true;
+      } else {
+        on = rs.appliances[a] === true;
+      }
+      if (on) total += (WATTS[a] || 0);
+    });
+  });
+  return total / 1000; // kW
+}
+
+// ════════════════════════════════════════════════════════════
+//  SIMULATION TICK
+// ════════════════════════════════════════════════════════════
+
+const TICK_REAL_MS = 500;   // 500ms per tick
+const TICK_SIM_MIN = 5;     // 5 sim-minutes per tick base
+
+function tick() {
+  const simStep = TICK_SIM_MIN * state.speed;
+  state.simMinutes += simStep;
+
+  if (state.simMinutes >= 24*60) {
+    state.simMinutes -= 24*60;
+    state.simDay++;
+  }
+
+  const hour = Math.floor(state.simMinutes / 60) % 24;
+
+  // Update room temps (simulate thermal dynamics)
+  ROOMS.forEach(room => {
+    const rs = state.rooms[room.id];
+    const appl = rs.appliances;
+    let target = state.outdoor.temp;
+    if (appl.ac) target = 22;
+    else if (state.outdoor.temp > 30) target += 1; // heat gain
+    rs.temp += (target - rs.temp) * 0.05;
+    rs.temp = Math.max(18, Math.min(45, rs.temp));
+
+    // Lux simulation
+    const sun = state.outdoor.sunlight;
+    if (hour >= 7 && hour < 18 && !rs.curtain_open) rs.lux = sun * 2;
+    else if (hour >= 7 && hour < 18) rs.lux = sun * 8;
+    else rs.lux = appl.light ? 300 : 20;
+  });
+
+  // Apply rules
+  applyRules();
+
+  // Power this tick
+  const smartP = calcPower('smart');
+  const baseP  = calcPower('baseline');
+
+  state.energy.smartPow = smartP;
+  state.energy.basePow  = baseP;
+
+  const dtH = (simStep / 60);
+  state.energy.smart    += smartP * dtH;
+  state.energy.baseline += baseP  * dtH;
+
+  // Chart data (every 30 sim minutes or on speed)
+  if (state.simMinutes % (30) < simStep) {
+    const lbl = `D${state.simDay} ${String(hour).padStart(2,'0')}:00`;
+    state.chartData.labels.push(lbl);
+    state.chartData.smartPow.push(+smartP.toFixed(2));
+    state.chartData.basePow.push(+baseP.toFixed(2));
+    state.chartData.smartE.push(+state.energy.smart.toFixed(2));
+    state.chartData.baseE.push(+state.energy.baseline.toFixed(2));
+    if (state.chartData.labels.length > 48) {
+      ['labels','smartPow','basePow','smartE','baseE'].forEach(k => state.chartData[k].shift());
+    }
+    updateCharts();
+  }
+
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  CHARTS
+// ════════════════════════════════════════════════════════════
+
+let chartPow, chartE, chartZone;
+
+function initCharts() {
+  const commonOpts = {
+    responsive: true,
+    animation: { duration: 200 },
+    plugins: {
+      legend: { labels: { color: '#8b949e', font: { family: 'DM Sans', size: 11 } } }
+    },
+    scales: {
+      x: { ticks: { color: '#6e7681', font: { size: 10 } }, grid: { color: '#21262d' } },
+      y: { ticks: { color: '#6e7681', font: { size: 10 } }, grid: { color: '#21262d' } }
+    }
+  };
+
+  chartPow = new Chart(document.getElementById('chartPower'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Smart (kW)', data: [], borderColor: '#00d4aa', backgroundColor: 'rgba(0,212,170,0.1)', tension: 0.4, fill: true, pointRadius: 0 },
+        { label: 'Baseline (kW)', data: [], borderColor: '#f85149', backgroundColor: 'rgba(248,81,73,0.08)', tension: 0.4, fill: true, pointRadius: 0 }
+      ]
+    },
+    options: { ...commonOpts }
+  });
+
+  chartE = new Chart(document.getElementById('chartEnergy'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [
+        { label: 'Smart (kWh)', data: [], borderColor: '#3fb950', backgroundColor: 'rgba(63,185,80,0.08)', tension: 0.3, fill: true, pointRadius: 0 },
+        { label: 'Baseline (kWh)', data: [], borderColor: '#f0a742', backgroundColor: 'rgba(240,167,66,0.08)', tension: 0.3, fill: true, pointRadius: 0 }
+      ]
+    },
+    options: { ...commonOpts }
+  });
+
+  // Zone bar chart - static labels
+  const zoneLabels = ROOMS.map(r => r.name);
+  chartZone = new Chart(document.getElementById('chartZone'), {
+    type: 'bar',
+    data: {
+      labels: zoneLabels,
+      datasets: [
+        { label: 'Smart (W)', data: new Array(ROOMS.length).fill(0), backgroundColor: 'rgba(0,212,170,0.6)', borderColor: '#00d4aa', borderWidth: 1 },
+        { label: 'Baseline (W)', data: new Array(ROOMS.length).fill(0), backgroundColor: 'rgba(248,81,73,0.4)', borderColor: '#f85149', borderWidth: 1 }
+      ]
+    },
+    options: {
+      ...commonOpts,
+      scales: {
+        x: { ticks: { color: '#6e7681', font: { size: 9 }, maxRotation: 45 }, grid: { color: '#21262d' } },
+        y: { ticks: { color: '#6e7681', font: { size: 10 } }, grid: { color: '#21262d' } }
+      }
+    }
+  });
+}
+
+function updateCharts() {
+  chartPow.data.labels = [...state.chartData.labels];
+  chartPow.data.datasets[0].data = [...state.chartData.smartPow];
+  chartPow.data.datasets[1].data = [...state.chartData.basePow];
+  chartPow.update('none');
+
+  chartE.data.labels = [...state.chartData.labels];
+  chartE.data.datasets[0].data = [...state.chartData.smartE];
+  chartE.data.datasets[1].data = [...state.chartData.baseE];
+  chartE.update('none');
+
+  // Zone breakdown
+  const smartW = ROOMS.map(room => {
+    let w = 0;
+    room.appliances.forEach(a => {
+      if (state.rooms[room.id].appliances[a]) w += (WATTS[a]||0);
+    });
+    return w;
+  });
+  const baseW = ROOMS.map(room => {
+    let w = 0;
+    room.appliances.forEach(a => { w += (WATTS[a]||0); });
+    return w * 0.85; // baseline ~85% always on
+  });
+  chartZone.data.datasets[0].data = smartW;
+  chartZone.data.datasets[1].data = baseW;
+  chartZone.update('none');
+}
+
+// ════════════════════════════════════════════════════════════
+//  FLOOR PLAN CANVAS RENDER
+// ════════════════════════════════════════════════════════════
+
+// Room grid bounding box in logical units (from ROOMS canvas coords)
+const GRID_W = 640; // max x+w = 530+100 + 10 margin
+const GRID_H = 308; // max y+h = 220+80 + 8 margin
+
+function drawFloorPlan() {
+  const canvas = document.getElementById('floorplan-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Sync canvas resolution to its CSS display size
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const cssW = Math.floor(rect.width);
+  const cssH = Math.floor(rect.height);
+  if (cssW < 10 || cssH < 10) return; // not yet laid out
+
+  if (canvas.width !== cssW * dpr || canvas.height !== cssH * dpr) {
+    canvas.width  = cssW * dpr;
+    canvas.height = cssH * dpr;
+    ctx.scale(dpr, dpr);
+  }
+
+  const W = cssW, H = cssH;
+  ctx.clearRect(0, 0, W, H);
+
+  // Compute scale to fit all rooms with padding
+  const PAD = 10;
+  const scaleX = (W - PAD * 2) / GRID_W;
+  const scaleY = (H - PAD * 2) / GRID_H;
+  const CANVAS_SCALE = Math.min(scaleX, scaleY);
+
+  // Background
+  ctx.fillStyle = '#0d1117';
+  ctx.fillRect(0, 0, W, H);
+
+  ROOMS.forEach(room => {
+    const rx = room.canvas.x * CANVAS_SCALE + PAD;
+    const ry = room.canvas.y * CANVAS_SCALE + PAD;
+    const rw = room.canvas.w * CANVAS_SCALE;
+    const rh = room.canvas.h * CANVAS_SCALE;
+    const rs = state.rooms[room.id];
+    const appl = rs.appliances;
+
+    // Determine status
+    const hasAlert = state.mode === 'baseline' &&
+      (!rs.occupied && (appl.light || appl.ac));
+    const isOcc = rs.occupied;
+    const acOn = appl.ac;
+    const lightOn = appl.light || appl.outdoor_light;
+
+    // Room fill
+    let fillColor = '#161b22';
+    if (isOcc && acOn) fillColor = 'rgba(0,212,170,0.08)';
+    else if (isOcc) fillColor = 'rgba(63,185,80,0.06)';
+    if (hasAlert) fillColor = 'rgba(248,81,73,0.08)';
+
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, 4);
+    ctx.fill();
+
+    // Border
+    let borderColor = '#30363d';
+    if (hasAlert) borderColor = '#f85149';
+    else if (isOcc) borderColor = '#3fb950';
+    else if (acOn) borderColor = '#00d4aa';
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = isOcc || hasAlert ? 1.5 : 1;
+    ctx.stroke();
+
+    // Room label
+    ctx.fillStyle = isOcc ? '#e6edf3' : '#6e7681';
+    ctx.font = `bold ${Math.min(11, rw/8)}px DM Sans`;
+    ctx.textAlign = 'center';
+    ctx.fillText(room.name, rx + rw/2, ry + 16);
+
+    // Sq ft
+    ctx.fillStyle = '#6e7681';
+    ctx.font = `9px Space Mono`;
+    ctx.fillText(room.sqft > 0 ? room.sqft+'sq ft' : '', rx + rw/2, ry + 28);
+
+    // Temp
+    ctx.fillStyle = '#79c0ff';
+    ctx.font = `10px Space Mono`;
+    ctx.fillText(rs.temp.toFixed(1)+'°C', rx + rw/2, ry + rh - 28);
+
+    // Appliance icons
+    let iconX = rx + 6;
+    const iconY = ry + rh - 16;
+    const iconSize = 10;
+
+    if (appl.light !== undefined) {
+      drawIcon(ctx, iconX, iconY, '💡', appl.light);
+      iconX += 18;
+    }
+    if (appl.ac !== undefined) {
+      drawIcon(ctx, iconX, iconY, '❄', appl.ac);
+      iconX += 18;
+    }
+    if (appl.fan !== undefined) {
+      drawIcon(ctx, iconX, iconY, '🌀', appl.fan);
+      iconX += 18;
+    }
+    if (appl.outdoor_light !== undefined) {
+      drawIcon(ctx, iconX, iconY, '🔆', appl.outdoor_light);
+      iconX += 18;
+    }
+    if (appl.cooking !== undefined) {
+      drawIcon(ctx, iconX, iconY, '🍳', appl.cooking);
+      iconX += 18;
+    }
+    if (appl.water_heater !== undefined) {
+      drawIcon(ctx, iconX, iconY, '🚿', appl.water_heater);
+    }
+
+    // Occupancy dot
+    if (isOcc) {
+      ctx.fillStyle = '#3fb950';
+      ctx.beginPath();
+      ctx.arc(rx + rw - 8, ry + 8, 4, 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    // Door/window indicators
+    if (rs.door_open) {
+      ctx.fillStyle = '#f0a742';
+      ctx.font = '9px DM Sans';
+      ctx.textAlign = 'left';
+      ctx.fillText('🚪', rx + 2, ry + rh - 2);
+    }
+    if (rs.curtain_open === false) {
+      ctx.fillStyle = '#f78166';
+      ctx.font = '8px DM Sans';
+      ctx.fillText('🪟', rx + rw - 14, ry + rh - 2);
+    }
+  });
+}
+
+function drawIcon(ctx, x, y, icon, active) {
+  ctx.globalAlpha = active ? 1 : 0.2;
+  ctx.font = '12px serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(icon, x, y);
+  ctx.globalAlpha = 1;
+}
+
+// ════════════════════════════════════════════════════════════
+//  UI RENDER
+// ════════════════════════════════════════════════════════════
+
+function render() {
+  const h = String(Math.floor(state.simMinutes/60)%24).padStart(2,'0');
+  const m = String(state.simMinutes%60).padStart(2,'0');
+  const timeStr = `${h}:${m}`;
+  const isNight = parseInt(h) >= 21 || parseInt(h) < 6;
+
+  document.getElementById('simClock').textContent = `Day ${state.simDay}  |  ${timeStr}`;
+  document.getElementById('sdTime').textContent = timeStr;
+  document.getElementById('sdNight').textContent = isNight ? 'Yes 🌙' : 'No';
+  document.getElementById('sdOutTemp').textContent = state.outdoor.temp + '°C';
+  document.getElementById('sdSunlight').textContent = state.outdoor.sunlight + '%';
+
+  // KPIs
+  const sp = state.energy.smartPow.toFixed(2);
+  const bp = state.energy.basePow.toFixed(2);
+  const se = state.energy.smart.toFixed(2);
+  const be = state.energy.baseline.toFixed(2);
+  document.getElementById('kpiSmartPow').textContent = sp;
+  document.getElementById('kpiBasePow').textContent  = bp;
+  document.getElementById('kpiSmartE').textContent   = se;
+  document.getElementById('kpiBaseE').textContent    = be;
+
+  const saved = state.energy.baseline - state.energy.smart;
+  const pct = state.energy.baseline > 0 ? Math.min(100, (saved/state.energy.baseline*100)) : 0;
+  document.getElementById('savingsPct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('savingsBar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('savingsKwh').textContent = 'Saved: ' + saved.toFixed(2) + ' kWh';
+
+  // Room status panel
+  const rsEl = document.getElementById('roomStatus');
+  rsEl.innerHTML = '';
+  ROOMS.forEach(room => {
+    const rs = state.rooms[room.id];
+    const div = document.createElement('div');
+    div.className = 'room-card ' + (rs.occupied ? 'occupied' : '');
+    let appHtml = room.appliances.map(a => {
+      const on = rs.appliances[a];
+      const wasteful = state.mode === 'baseline' && !rs.occupied && on && !['fridge'].includes(a);
+      return `<span class="appl-tag ${on ? (wasteful ? 'warn-on' : 'on') : ''}">${a.replace('_',' ')}</span>`;
+    }).join('');
+    div.innerHTML = `
+      <div class="room-header">
+        <div class="room-name">${room.name}</div>
+        <div class="room-occ ${rs.occupied?'yes':'no'}">${rs.occupied?'● In':'○ Out'}</div>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:6px">
+        🌡 ${rs.temp.toFixed(1)}°C &nbsp; 💧 ${rs.lux}lx
+        ${rs.door_open ? ' &nbsp; 🚪open' : ''}
+        ${!rs.curtain_open ? ' &nbsp; 🪟closed' : ''}
+      </div>
+      <div class="appliance-row">${appHtml}</div>
+    `;
+    rsEl.appendChild(div);
+  });
+
+  // Alerts
+  const alerts = [];
+  if (state.mode === 'baseline') {
+    ROOMS.forEach(room => {
+      const rs = state.rooms[room.id];
+      if (!rs.occupied) {
+        if (rs.appliances.light) alerts.push(`💡 ${room.name}: Light ON in empty room`);
+        if (rs.appliances.ac) alerts.push(`❄ ${room.name}: AC ON in empty room`);
+        if (rs.appliances.fan) alerts.push(`🌀 ${room.name}: Fan ON in empty room`);
+      }
+      if (rs.appliances.ac && rs.door_open) alerts.push(`🚪 ${room.name}: AC ON with door open`);
+      if (state.outdoor.sunlight > 75 && rs.curtain_open && rs.appliances.ac)
+        alerts.push(`☀ ${room.name}: Curtains open during high sun — AC overloaded`);
+    });
+  }
+  const alertEl = document.getElementById('alertsContainer');
+  if (alerts.length === 0) {
+    alertEl.innerHTML = state.mode === 'smart'
+      ? '<div class="no-alerts">✓ Smart system has resolved all inefficiencies</div>'
+      : '<div class="no-alerts">No alerts</div>';
+  } else {
+    alertEl.innerHTML = alerts.slice(0,6).map(a =>
+      `<div class="alert-item"><span class="alert-icon">⚠</span><span>${a}</span></div>`
+    ).join('');
+  }
+
+  // Log
+  const logEl = document.getElementById('logContainer');
+  logEl.innerHTML = logs.slice(0,60).map(l =>
+    `<div class="log-entry ${l.type}">
+      <span class="log-time">D${l.day} ${l.time}</span>
+      <span class="log-room">${l.room}</span>
+      <span class="log-msg">${l.msg}</span>
+    </div>`
+  ).join('');
+
+  // Occupancy buttons
+  const grid = document.getElementById('occGrid');
+  if (grid.children.length === 0) buildOccGrid();
+  ROOMS.filter(r => r.type !== 'outdoor' && r.type !== 'utility').forEach(room => {
+    const btn = document.getElementById('occ_'+room.id);
+    if (btn) {
+      btn.className = 'occ-btn ' + (state.rooms[room.id].occupied ? 'occupied' : '');
+    }
+  });
+
+  // Floor plan
+  drawFloorPlan();
+}
+
+function buildOccGrid() {
+  const grid = document.getElementById('occGrid');
+  grid.innerHTML = '';
+  ROOMS.filter(r => r.type !== 'outdoor' && r.type !== 'utility' && r.type !== 'hallway').forEach(room => {
+    const btn = document.createElement('div');
+    btn.id = 'occ_' + room.id;
+    btn.className = 'occ-btn ' + (state.rooms[room.id].occupied ? 'occupied' : '');
+    btn.textContent = room.name;
+    btn.onclick = () => {
+      state.rooms[room.id].occupied = !state.rooms[room.id].occupied;
+      addLog('info', room.name, `Manual: Occupancy → ${state.rooms[room.id].occupied ? 'YES' : 'NO'}`);
+      render();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+//  SIM CONTROLS
+// ════════════════════════════════════════════════════════════
+
+function startSim() {
+  if (state.running) return;
+  state.running = true;
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnPause').disabled = false;
+  state.tickInterval = setInterval(tick, TICK_REAL_MS);
+  addLog('info', 'SYSTEM', `Simulation started in ${state.mode.toUpperCase()} mode`);
+  render();
+}
+
+function pauseSim() {
+  if (!state.running) return;
+  state.running = false;
+  clearInterval(state.tickInterval);
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnPause').disabled = true;
+  addLog('info', 'SYSTEM', 'Simulation paused');
+}
+
+function resetSim() {
+  pauseSim();
+  state.simMinutes = 8*60;
+  state.simDay = 1;
+  state.energy = { smart:0, baseline:0, smartPow:0, basePow:0 };
+  state.chartData = { labels:[], smartPow:[], basePow:[], smartE:[], baseE:[] };
+  ROOMS.forEach(r => {
+    state.rooms[r.id].temp = 24 + Math.random()*4;
+    r.appliances.forEach(a => { state.rooms[r.id].appliances[a] = false; });
+    state.rooms[r.id].door_open = false;
+    state.rooms[r.id].curtain_open = true;
+  });
+  logs.length = 0;
+  logs.push({ type:'info', room:'SYSTEM', msg:'Simulation reset.', time:'08:00', day:1 });
+  updateCharts();
+  render();
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnPause').disabled = true;
+}
+
+function setSpeed(s, el) {
+  state.speed = s;
+  document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function setMode(m) {
+  state.mode = m;
+  const badge = document.getElementById('modeBadge');
+  badge.className = 'mode-badge ' + m;
+  badge.textContent = m === 'smart' ? 'Smart Mode' : 'Baseline Mode';
+  document.getElementById('btnSmart').style.cssText = m==='smart' ? 'border-color:var(--accent);color:var(--accent)' : '';
+  document.getElementById('btnBase').style.cssText  = m==='baseline' ? 'border-color:var(--red);color:var(--red)' : '';
+  addLog('info', 'SYSTEM', `Mode switched to: ${m.toUpperCase()}`);
+  render();
+}
+
+function updateOutdoor() {
+  state.outdoor.temp = parseInt(document.getElementById('slOutTemp').value);
+  state.outdoor.sunlight = parseInt(document.getElementById('slSunlight').value);
+  document.getElementById('valOutTemp').textContent = state.outdoor.temp + '°C';
+  document.getElementById('valSunlight').textContent = state.outdoor.sunlight + '%';
+  document.getElementById('sdOutTemp').textContent = state.outdoor.temp + '°C';
+  document.getElementById('sdSunlight').textContent = state.outdoor.sunlight + '%';
+  render();
+}
+
+// ════════════════════════════════════════════════════════════
+//  TEACHING SCENARIOS
+// ════════════════════════════════════════════════════════════
+
+const SCENARIOS = {
+  vacant: {
+    name: 'Whole House Vacant',
+    fn: () => {
+      ROOMS.forEach(r => { state.rooms[r.id].occupied = false; });
+      state.outdoor.temp = 38; state.outdoor.sunlight = 80;
+      document.getElementById('slOutTemp').value = 38;
+      document.getElementById('slSunlight').value = 80;
+      updateOutdoor();
+      state.simMinutes = 14*60; // 2 PM
+      addLog('warn','SYSTEM','SCENARIO: Whole house vacant at 2PM — watching for energy waste');
+    }
+  },
+  ac_open_door: {
+    name: 'AC + Open Doors',
+    fn: () => {
+      ['bedroom1','sitting','dining'].forEach(id => {
+        state.rooms[id].occupied = true;
+        state.rooms[id].appliances.ac = true;
+        state.rooms[id].door_open = true;
+        state.rooms[id].window_open = true;
+      });
+      state.outdoor.temp = 42;
+      document.getElementById('slOutTemp').value = 42;
+      updateOutdoor();
+      addLog('warn','SYSTEM','SCENARIO: AC running with doors/windows open — energy waste detected');
+    }
+  },
+  lights_empty: {
+    name: 'Lights in Empty Rooms',
+    fn: () => {
+      ROOMS.forEach(r => {
+        state.rooms[r.id].occupied = false;
+        if (r.appliances.includes('light')) state.rooms[r.id].appliances.light = true;
+      });
+      ['kitchen'].forEach(id => { state.rooms[id].occupied = true; });
+      addLog('warn','SYSTEM','SCENARIO: Lights left on in all empty rooms');
+    }
+  },
+  high_sun: {
+    name: 'High Sunlight Glare',
+    fn: () => {
+      state.outdoor.sunlight = 95; state.outdoor.temp = 40;
+      document.getElementById('slOutTemp').value = 40;
+      document.getElementById('slSunlight').value = 95;
+      updateOutdoor();
+      ROOMS.forEach(r => { state.rooms[r.id].curtain_open = true; });
+      ['sitting','dining','bedroom1'].forEach(id => { state.rooms[id].occupied = true; });
+      state.simMinutes = 13*60;
+      addLog('warn','SYSTEM','SCENARIO: High sunlight intensity — curtains should auto-close');
+    }
+  },
+  peak_load: {
+    name: 'Peak Energy Load',
+    fn: () => {
+      ROOMS.forEach(r => {
+        state.rooms[r.id].occupied = true;
+        r.appliances.forEach(a => { state.rooms[r.id].appliances[a] = true; });
+      });
+      state.outdoor.temp = 45; state.outdoor.sunlight = 90;
+      document.getElementById('slOutTemp').value = 45;
+      document.getElementById('slSunlight').value = 90;
+      updateOutdoor();
+      state.simMinutes = 15*60;
+      addLog('warn','SYSTEM','SCENARIO: All rooms occupied, all appliances on — peak load');
+    }
+  },
+  night_mode: {
+    name: 'Night Mode',
+    fn: () => {
+      state.simMinutes = 23*60;
+      state.outdoor.sunlight = 0; state.outdoor.temp = 26;
+      document.getElementById('slOutTemp').value = 26;
+      document.getElementById('slSunlight').value = 0;
+      updateOutdoor();
+      ['bedroom1','bedroom3','bedroom4'].forEach(id => { state.rooms[id].occupied = true; });
+      ['sitting','dining','kitchen','entry','hallway'].forEach(id => { state.rooms[id].occupied = false; });
+      addLog('info','SYSTEM','SCENARIO: Night mode — bedrooms occupied, common areas empty');
+    }
+  }
+};
+
+function loadScenario(key) {
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  SCENARIOS[key].fn();
+  render();
+  buildOccGrid();
+}
+
+// ════════════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ════════════════════════════════════════════════════════════
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById(id+'-tab').classList.add('active');
+  if (id === 'energy') {
+    setTimeout(() => { chartPow.resize(); chartE.resize(); chartZone.resize(); updateCharts(); }, 50);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════════════
+
+window.addEventListener('load', () => {
+  initCharts();
+  buildOccGrid();
+  applyRules();
+
+  // Auto-redraw floor plan when container resizes
+  const canvas = document.getElementById('floorplan-canvas');
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => { drawFloorPlan(); }).observe(canvas);
+  }
+  window.addEventListener('resize', () => { drawFloorPlan(); });
+
+  render();
+  addLog('info','SYSTEM','SmartFM Simulator initialized. Press START to begin.');
+  addLog('info','SYSTEM','Switch between Smart ↔ Baseline modes to compare energy profiles.');
+  addLog('info','SYSTEM','Use Teaching Scenarios to demonstrate specific sustainability concepts.');
+});
+</script>
+</body>
+</html>
